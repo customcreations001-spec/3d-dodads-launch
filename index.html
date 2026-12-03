@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>3D Dodads — Business Launch Center</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --carbon:#090A10;--carbon2:#12121f;--carbon3:#1a1a2e;--carbon4:#22223a;--carbon5:#2c2c46;
+  --purple:#8B20FF;--purple-dim:rgba(139,32,255,.12);--purple-glow:rgba(139,32,255,.3);
+  --orange:#FF7900;--orange-dim:rgba(255,121,0,.12);
+  --blue:#00C8FF;--blue-dim:rgba(0,200,255,.1);
+  --green:#84CC16;--green-dim:rgba(132,204,22,.1);
+  --silver:#E8E9F0;
+  --text1:#f0f0f8;--text2:#a0a0c0;--text3:#5a5a80;
+  --border:rgba(255,255,255,.07);--border-p:rgba(139,32,255,.35);
+  --r:14px;--rs:8px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--carbon);color:var(--text1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+#landing{display:none;align-items:center;justify-content:center;min-height:100vh;padding:1.5rem;background:radial-gradient(ellipse 70% 60% at 50% -10%,rgba(139,32,255,.18) 0%,transparent 70%)}
+#landing.active{display:flex;flex-direction:column}
+
+.hero-logo{width:88px;height:88px;background:linear-gradient(135deg,var(--purple),var(--blue));border-radius:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;box-shadow:0 0 48px var(--purple-glow),0 0 100px rgba(0,200,255,.08)}
+.hero-title{font-size:clamp(2.25rem,9vw,3.5rem);font-weight:900;text-align:center;line-height:1.08;letter-spacing:-.03em;margin-bottom:1rem}
+.hero-title .grad{background:linear-gradient(135deg,var(--purple) 20%,var(--blue) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--text2);text-align:center;max-width:480px;font-size:1rem;line-height:1.65;margin-bottom:2.5rem}
+.hero-name{font-weight:700;color:var(--text1)}
+
+.btn-p{background:linear-gradient(135deg,var(--purple),rgba(100,20,220,.9));border:none;color:#fff;font-size:1.0625rem;font-weight:700;padding:.9rem 2rem;border-radius:50px;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;box-shadow:0 4px 28px var(--purple-glow);transition:transform .15s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.btn-p:active{transform:scale(.97)}
+.btn-o{background:linear-gradient(135deg,var(--orange),rgba(220,100,0,.9));border:none;color:#fff;font-size:1rem;font-weight:700;padding:.85rem 1.75rem;border-radius:50px;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;box-shadow:0 4px 20px rgba(255,121,0,.35);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.btn-o:active{transform:scale(.97)}
+.btn-s{background:var(--carbon4);border:1px solid var(--border);color:var(--text1);font-size:.9375rem;font-weight:600;padding:.75rem 1.25rem;border-radius:50px;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn-s:active{border-color:var(--purple);color:var(--purple)}
+
+/* Dashboard */
+#dashboard{padding:0}
+.dh{background:var(--carbon2);border-bottom:1px solid var(--border);padding:.875rem 1.25rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30;backdrop-filter:blur(12px)}
+.dh-brand{display:flex;align-items:center;gap:.75rem}
+.dh-logo{width:36px;height:36px;background:linear-gradient(135deg,var(--purple),var(--blue));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dh-co{font-weight:800;font-size:.9375rem;line-height:1.2}
+.dh-sub{color:var(--text3);font-size:.6875rem}
+.stake-pill{background:var(--purple-dim);border:1px solid var(--border-p);color:var(--purple);font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:50px;white-space:nowrap}
+.dash-hero{padding:1.75rem 1.25rem;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(139,32,255,.06) 0%,transparent 100%)}
+.dh-welcome{font-size:1.5rem;font-weight:800;margin-bottom:.375rem}
+.dh-welcome em{color:var(--orange);font-style:normal}
+.dh-msg{color:var(--text2);font-size:.9rem;line-height:1.6;margin-bottom:1.25rem;max-width:580px}
+.pb-wrap{background:var(--carbon4);border-radius:50px;height:7px;overflow:hidden;margin-bottom:.5rem}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:50px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pb-label{color:var(--text2);font-size:.8125rem}
+.pb-label strong{color:var(--text1)}
+.sec-label{padding:.875rem 1.25rem .375rem;color:var(--text3);font-size:.6875rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.sg{padding:.5rem 1rem 2.5rem;display:grid;gap:.625rem}
+@media(min-width:580px){.sg{grid-template-columns:1fr 1fr}}
+
+.sc{background:var(--carbon3);border:1.5px solid var(--border);border-radius:var(--r);padding:1rem 1.125rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.875rem;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.sc:active{transform:scale(.98)}
+.sc.first{border-color:var(--orange);background:linear-gradient(135deg,var(--carbon3),rgba(255,121,0,.04))}
+.sc.first::before{content:'START HERE';position:absolute;top:0;right:0;background:var(--orange);color:#fff;font-size:.625rem;font-weight:800;padding:.225rem .6rem;border-radius:0 var(--r) 0 var(--rs);letter-spacing:.07em}
+.sc.done{border-color:rgba(132,204,22,.3)}
+.sc.wip{border-color:var(--border-p)}
+.si{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0;background:var(--carbon4)}
+.sc.first .si{background:var(--orange-dim)}
+.sc.done .si{background:var(--green-dim)}
+.sc.wip .si{background:var(--purple-dim)}
+.sc-info{flex:1;min-width:0}
+.sc-title{font-weight:700;font-size:.9375rem;margin-bottom:.1rem}
+.sc-desc{color:var(--text2);font-size:.8125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sd.ns{background:var(--carbon5);border:1px solid var(--text3)}
+.sd.wip{background:var(--purple)}
+.sd.done{background:var(--green)}
+
+/* Section view */
+#sv{display:none;flex-direction:column;min-height:100vh}
+#sv.active{display:flex}
+.svh{background:var(--carbon2);border-bottom:1px solid var(--border);padding:.875rem 1.25rem;display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:30;backdrop-filter:blur(12px)}
+.sv-back{width:36px;height:36px;background:var(--carbon4);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.sv-back:active{border-color:var(--purple)}
+.sv-ttl{font-weight:800;font-size:.9375rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-save{background:var(--purple-dim);border:1px solid var(--border-p);color:var(--purple);font-size:.8125rem;font-weight:700;padding:.35rem .875rem;border-radius:50px;cursor:pointer;transition:all .15s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.sv-save:active{background:var(--purple);color:#fff}
+.svpb{height:3px;background:var(--border)}
+.svpb-f{height:100%;background:var(--purple);transition:width .3s}
+.svc{flex:1;padding:1.25rem;max-width:720px;width:100%;margin:0 auto;padding-bottom:5rem}
+.svf{background:var(--carbon2);border-top:1px solid var(--border);padding:.875rem 1.25rem;display:flex;gap:.625rem;position:fixed;bottom:0;left:0;right:0;z-index:30}
+
+/* Cards / Fields */
+.card{background:var(--carbon3);border:1px solid var(--border);border-radius:var(--r);padding:1.125rem;margin-bottom:.875rem}
+.field{margin-bottom:1.125rem}
+.fl{display:block;font-weight:600;font-size:.9375rem;margin-bottom:.4rem;color:var(--text1)}
+.fl .req{color:var(--orange);margin-left:.2rem}
+.fl .svd{color:var(--green);font-size:.6875rem;font-weight:600;margin-left:.4rem;vertical-align:middle}
+.fh{color:var(--text3);font-size:.8125rem;margin-bottom:.5rem;line-height:1.5}
+.inp{width:100%;background:var(--carbon4);border:1px solid var(--border);border-radius:var(--rs);color:var(--text1);font-size:.9375rem;padding:.75rem;outline:none;font-family:inherit;transition:border-color .15s;-webkit-appearance:none}
+.inp:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-dim)}
+textarea.inp{resize:vertical;min-height:90px}
+select.inp{cursor:pointer}
+.chs{display:flex;flex-wrap:wrap;gap:.5rem}
+.ch{background:var(--carbon4);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text2);cursor:pointer;font-size:.875rem;padding:.45rem .875rem;transition:all .15s;-webkit-tap-highlight-color:transparent;-webkit-appearance:none}
+.ch:active,.ch.on{background:var(--purple-dim);border-color:var(--purple);color:var(--purple);font-weight:600}
+.yn{display:flex;gap:.625rem}
+.yn-b{flex:1;background:var(--carbon4);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--text2);cursor:pointer;font-size:.9375rem;font-weight:600;padding:.75rem;transition:all .15s;text-align:center;-webkit-tap-highlight-color:transparent}
+.yn-b.on{background:var(--purple-dim);border-color:var(--purple);color:var(--purple)}
+.na-row{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;cursor:pointer}
+.na-row input{accent-color:var(--purple);width:16px;height:16px;cursor:pointer}
+.na-row span{color:var(--text2);font-size:.8125rem}
+.na-block{color:var(--blue);font-size:.875rem;padding:.5rem .75rem;background:var(--blue-dim);border-radius:var(--rs);margin-top:.25rem}
+
+/* Logo grid */
+.lg{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem;margin-bottom:1.125rem}
+@media(min-width:460px){.lg{grid-template-columns:repeat(3,1fr)}}
+.lc{background:var(--carbon4);border:2px solid var(--border);border-radius:var(--r);aspect-ratio:.9;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;gap:.4rem;-webkit-tap-highlight-color:transparent}
+.lc:active{transform:scale(.97)}
+.lc.on{border-color:var(--purple);background:var(--purple-dim);box-shadow:0 0 24px var(--purple-glow)}
+.lc-letter{font-weight:900;font-size:2.25rem;color:var(--text3);transition:color .2s;line-height:1}
+.lc.on .lc-letter{color:var(--purple)}
+.lc-name{font-size:.75rem;font-weight:600;color:var(--text3);transition:color .2s;text-align:center;padding:0 .25rem}
+.lc.on .lc-name{color:var(--text1)}
+.lc-badge{position:absolute;top:.5rem;right:.5rem;width:22px;height:22px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.lc.on .lc-badge{opacity:1}
+.lc-img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:0;transition:opacity .2s}
+.lc-img.loaded{opacity:1}
+.vote-note{color:var(--text3);font-size:.8125rem;text-align:center;margin-bottom:.875rem}
+.vote-note strong{color:var(--orange)}
+.vpips{display:flex;gap:.3rem;justify-content:center;margin-bottom:1.25rem}
+.vp{width:30px;height:5px;border-radius:50px;background:var(--carbon5);transition:background .2s}
+.vp.on{background:var(--purple)}
+
+/* Slogan list */
+.sl{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.125rem}
+.si-row{background:var(--carbon4);border:1.5px solid var(--border);border-radius:var(--rs);padding:.8rem .9375rem;cursor:pointer;display:flex;align-items:center;gap:.75rem;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.si-row:active{transform:scale(.99)}
+.si-row.on{border-color:var(--purple);background:var(--purple-dim)}
+.si-n{color:var(--text3);font-weight:700;font-size:.75rem;min-width:1.75rem;flex-shrink:0;font-variant-numeric:tabular-nums}
+.si-row.on .si-n{color:var(--purple)}
+.si-t{font-size:.9375rem;line-height:1.4;flex:1}
+.si-ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.si-row.on .si-ck{background:var(--purple);border-color:var(--purple)}
+
+/* Color palette */
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:.625rem;margin-bottom:1.125rem}
+@media(min-width:380px){.cg{grid-template-columns:repeat(3,1fr)}}
+.csw{border:2px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.csw:active{transform:scale(.97)}
+.csw.on{border-color:var(--purple);box-shadow:0 0 16px var(--purple-glow)}
+.csw-b{height:64px}
+.csw-i{padding:.5rem .625rem;background:var(--carbon4)}
+.csw-n{font-weight:700;font-size:.75rem;line-height:1.3}
+.csw-h{font-size:.6875rem;color:var(--text3);font-variant-numeric:tabular-nums;margin-top:.1rem}
+.csw-ck{font-size:.6875rem;color:var(--purple);font-weight:700;height:.8rem;margin-top:.15rem}
+
+/* Product / Equipment cards */
+.rec-list{display:flex;flex-direction:column;gap:.625rem;margin-bottom:.875rem}
+.rec{background:var(--carbon4);border:1px solid var(--border);border-radius:var(--r);padding:.9375rem}
+.rec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.rec-ttl{font-weight:700;font-size:.9375rem}
+.rec-rm{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.8125rem;padding:.2rem .5rem;border-radius:var(--rs);transition:color .15s}
+.rec-rm:active{color:#ff4d4f}
+.rec-fs{display:grid;gap:.625rem}
+@media(min-width:460px){.rec-fs.two{grid-template-columns:1fr 1fr}}
+.add-btn{background:var(--purple-dim);border:1.5px dashed var(--border-p);border-radius:var(--r);color:var(--purple);cursor:pointer;font-size:.9375rem;font-weight:600;padding:.9375rem;width:100%;text-align:center;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.add-btn:active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+/* Upload */
+.upz{border:2px dashed var(--border);border-radius:var(--r);padding:1.25rem;text-align:center;cursor:pointer;transition:all .2s;position:relative;-webkit-tap-highlight-color:transparent}
+.upz:active,.upz.over{border-color:var(--purple);background:var(--purple-dim)}
+.upz input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upz-ic{font-size:1.75rem;margin-bottom:.375rem}
+.upz-lb{font-weight:600;font-size:.9375rem;margin-bottom:.2rem}
+.upz-h{color:var(--text3);font-size:.8125rem}
+.up-files{margin-top:.625rem;display:flex;flex-direction:column;gap:.3rem}
+.up-f{background:var(--carbon3);border:1px solid var(--green-dim);border-radius:var(--rs);padding:.4rem .625rem;display:flex;align-items:center;gap:.5rem;font-size:.8125rem}
+.up-fn{flex:1;color:var(--green);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Done banner */
+.done-banner{background:linear-gradient(135deg,var(--green-dim),rgba(132,204,22,.04));border:1px solid rgba(132,204,22,.3);border-radius:var(--r);padding:1.125rem;display:flex;align-items:center;gap:.875rem;margin-bottom:.875rem}
+
+/* Admin hint */
+.admin-note{background:var(--orange-dim);border:1px solid rgba(255,121,0,.2);border-radius:var(--rs);padding:.5rem .75rem;font-size:.8125rem;color:var(--text2);margin-bottom:.875rem;display:flex;gap:.5rem;align-items:flex-start}
+.admin-note strong{color:var(--orange)}
+
+/* Toast */
+.toast{position:fixed;bottom:env(safe-area-inset-bottom,0);left:50%;transform:translateX(-50%) translateY(calc(100% + 1rem));background:var(--carbon3);border:1px solid var(--border-p);border-radius:50px;padding:.5625rem 1.125rem;font-size:.8125rem;font-weight:600;color:var(--text1);box-shadow:0 8px 32px rgba(0,0,0,.6);opacity:0;transition:all .3s cubic-bezier(.4,0,.2,1);z-index:200;white-space:nowrap;pointer-events:none;margin-bottom:1.25rem}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Divider */
+.div{height:1px;background:var(--border);margin:1.25rem 0}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing" class="screen">
+  <div style="color:var(--text3);font-size:.8125rem;margin-bottom:.75rem;font-weight:600;letter-spacing:.04em">3D DODADS · BUSINESS LAUNCH CENTER</div>
+  <div class="hero-logo">
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <polygon points="24,5 43,16 43,32 24,43 5,32 5,16" stroke="white" stroke-width="2" fill="rgba(255,255,255,.08)"/>
+      <polygon points="24,5 43,16 24,26 5,16" fill="rgba(255,255,255,.18)"/>
+      <line x1="24" y1="26" x2="24" y2="43" stroke="white" stroke-width="2"/>
+      <line x1="5" y1="16" x2="24" y2="26" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+      <line x1="43" y1="16" x2="24" y2="26" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/>
+    </svg>
+  </div>
+  <h1 class="hero-title">Let's build something<br><span class="grad">badass.</span></h1>
+  <p class="hero-sub">Welcome to your <span class="hero-name">3D Dodads</span> Business Launch Center. This is where we'll work together to turn your ideas, equipment and creativity into a real business.</p>
+  <button class="btn-p" onclick="startJourney()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    Let's Go
+  </button>
+  <p style="color:var(--text3);font-size:.75rem;margin-top:1.5rem;text-align:center">Your progress saves automatically · Return anytime</p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="screen">
+  <header class="dh">
+    <div class="dh-brand">
+      <div class="dh-logo">
+        <svg width="20" height="20" viewBox="0 0 48 48" fill="none"><polygon points="24,5 43,16 43,32 24,43 5,32 5,16" stroke="white" stroke-width="2.5" fill="rgba(255,255,255,.12)"/><line x1="24" y1="5" x2="24" y2="26" stroke="white" stroke-width="2"/><line x1="5" y1="16" x2="24" y2="26" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/><line x1="43" y1="16" x2="24" y2="26" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/></svg>
+      </div>
+      <div>
+        <div class="dh-co">3D Dodads</div>
+        <div class="dh-sub">Business Launch Center</div>
+      </div>
+    </div>
+    <div class="stake-pill" id="stake-pill">Stakeholder</div>
+  </header>
+  <div class="dash-hero">
+    <div class="dh-welcome">Hey, <em id="dash-first">friend</em> 👋</div>
+    <p class="dh-msg">Start with branding — pick your favorite logos, slogans and colors first. Then work through the other sections in any order. Save and come back whenever you want.</p>
+    <div class="pb-wrap"><div class="pb-fill" id="pb" style="width:0%"></div></div>
+    <div class="pb-label"><strong id="pb-pct">0%</strong> complete · <span id="pb-secs">0 of 12</span> sections</div>
+  </div>
+  <div class="sec-label">Your Assignments</div>
+  <div class="sg" id="sg"></div>
+</div>
+
+<!-- SECTION VIEW -->
+<div id="sv" class="screen">
+  <header class="svh">
+    <div class="sv-back" onclick="goTo('dashboard')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </div>
+    <div class="sv-ttl" id="sv-ttl">Section</div>
+    <button class="sv-save" onclick="saveAndToast()">Save Progress</button>
+  </header>
+  <div class="svpb"><div class="svpb-f" id="svpb-f" style="width:0%"></div></div>
+  <div class="svc" id="svc"></div>
+  <footer class="svf">
+    <button class="btn-s" style="flex:1" id="sv-prev" onclick="prevSec()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Prev
+    </button>
+    <button class="btn-o" style="flex:2;justify-content:center" id="sv-next" onclick="nextSec()">
+      Next
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════════
+const SECS=[
+  {id:'branding',  icon:'🎨',title:'Logo Selection',          desc:'Vote for your favorite logo concepts',    prio:true},
+  {id:'slogans',   icon:'💬',title:'Slogans & Colors',         desc:'Vote on slogans and brand palette'},
+  {id:'website',   icon:'🌐',title:'Website Concepts',         desc:'Review website direction and features'},
+  {id:'discovery', icon:'🏢',title:'Business Identity',        desc:'Story, mission and business model'},
+  {id:'customers', icon:'👥',title:'Customers & Competition',  desc:'Who you serve and what sets you apart'},
+  {id:'products',  icon:'📦',title:'Product Catalog',          desc:'Add products and upload photos'},
+  {id:'equipment', icon:'⚙️',title:'Equipment & Capabilities', desc:'Your 15 printers and production specs'},
+  {id:'pricing',   icon:'💰',title:'Pricing & Sales',          desc:'Pricing model and sales channels'},
+  {id:'fulfill',   icon:'🚚',title:'Shipping & Fulfillment',   desc:'Delivery, timelines and returns'},
+  {id:'marketing', icon:'📣',title:'Marketing & Social Media', desc:'Channels, audiences and content'},
+  {id:'legal',     icon:'📋',title:'Legal & Business Readiness',desc:'Registration, insurance, compliance'},
+  {id:'ops',       icon:'🔧',title:'Business Operations',      desc:'Team, tools and day-to-day processes'},
+];
+
+const LOGOS=[
+  {k:'A',n:'The Beast',   h:'Bold, aggressive, industrial power'},
+  {k:'B',n:'The Cube',    h:'Geometric, precise, 3D-focused'},
+  {k:'C',n:'Industrial',  h:'Heavy manufacturing, raw strength'},
+  {k:'D',n:'Modern',      h:'Clean, contemporary, professional'},
+  {k:'E',n:'Minimalist',  h:'Simple, elegant, timeless'},
+  {k:'F',n:'The Maker',   h:'Craftsmanship, creativity, hands-on'},
+];
+
+const SLOGANS=[
+  "You Dream It. We Print It.",
+  "Imagination. Engineered.",
+  "Think It. Print It. Own It.",
+  "From Imagination to Reality.",
+  "Beyond the Ordinary.",
+  "Built Layer by Layer.",
+  "Where Ideas Take Shape.",
+  "Your Imagination. Our Innovation.",
+  "Turning Ideas Into Reality.",
+  "Not Your Average Dodads.",
+  "We Don't Just Print. We Create.",
+  "Dream Big. Print Bigger.",
+];
+
+const COLORS=[
+  {n:'Electric Purple',h:'#8B20FF'},{n:'Molten Orange',h:'#FF7900'},
+  {n:'Electric Blue',h:'#00C8FF'},{n:'Lime Green',h:'#84CC16'},
+  {n:'Metallic Silver',h:'#E8E9F0'},{n:'Carbon Black',h:'#090A10'},
+];
+
+const QS={
+  discovery:[
+    {id:'biz_name',   l:'Official business name',req:1,t:'text', h:'Legal name or DBA you plan to use'},
+    {id:'tagline_ex', l:'Do you already have a tagline or slogan?',t:'text',h:'Leave blank if none yet'},
+    {id:'founded',    l:'When was 3D Dodads founded?',t:'text',   h:'Year or approximate date is fine'},
+    {id:'origin',     l:'What is the origin story?',t:'area',     h:'How did it start? What drove it? Who is behind it?'},
+    {id:'mission',    l:'What is the mission?',req:1,t:'area',    h:'One or two sentences — what are you here to do?'},
+    {id:'biz_model',  l:'How does the business make money?',t:'multi',req:1,
+     c:['E-commerce / Online Store','Custom Orders (made to order)','Wholesale / B2B','Events & Markets','Commercial Manufacturing','Services / Design']},
+    {id:'geo',        l:'Where do customers come from?',t:'multi',
+     c:['Local (same city/town)','Regional','National (US)','International']},
+  ],
+  customers:[
+    {id:'cust_who',  l:'Who is your primary customer?',req:1,t:'area', h:'Age range, interests, occupation — be specific'},
+    {id:'cust_comp', l:'Who are your main competitors?',t:'area',       h:'Names and what they do well'},
+    {id:'cust_diff', l:'What makes 3D Dodads different?',req:1,t:'area'},
+    {id:'cust_need', l:'What problem do you solve for customers?',t:'area'},
+    {id:'price_range',l:'General price range customers expect to pay',t:'text',h:'e.g. $10–$500'},
+  ],
+  pricing:[
+    {id:'price_how', l:'Primary pricing approach',t:'single',
+     c:['Fixed prices listed on website','Custom quotes per order','Both fixed and custom']},
+    {id:'price_low', l:'Lowest price point',t:'text', h:'e.g. $12 for small keychains'},
+    {id:'price_high',l:'Highest price point',t:'text', h:'e.g. $1,500 for large custom prints'},
+    {id:'payment',   l:'Payment methods you accept',t:'multi',
+     c:['Cash','Venmo / PayPal / Zelle','Credit/Debit Card','Invoice (Net 30)','Etsy / Shopify checkout','Other']},
+    {id:'wholesale_q',l:'Do you sell wholesale?',t:'yn'},
+    {id:'deposits',  l:'Do you require deposits on custom orders?',t:'yn'},
+  ],
+  fulfill:[
+    {id:'fulfill_how',l:'How do you fulfill orders?',t:'multi',
+     c:['Local pickup','Ship via USPS/UPS/FedEx','Local delivery','Events / Markets','Drop shipping']},
+    {id:'turnaround', l:'Standard turnaround time',t:'text', h:'e.g. 5–10 business days'},
+    {id:'rush',       l:'Do you offer rush orders?',t:'yn'},
+    {id:'intl',       l:'Do you ship internationally?',t:'yn'},
+    {id:'packaging',  l:'Any special packaging notes?',t:'area',h:'Branded packaging, fragile items, etc.'},
+    {id:'returns',    l:'Return / refund policy',t:'area',
+     h:'Custom products are often non-refundable — what is your policy?'},
+  ],
+  marketing:[
+    {id:'ig',       l:'Instagram handle',t:'text',  h:'Leave blank if none yet'},
+    {id:'tiktok',   l:'TikTok handle',   t:'text'},
+    {id:'fb',       l:'Facebook page URL',t:'text'},
+    {id:'etsy',     l:'Etsy shop URL',   t:'text'},
+    {id:'mkt_budget',l:'Monthly marketing budget',t:'single',
+     c:['$0 — organic only','$50–$200','$200–$500','$500–$1,000','$1,000+']},
+    {id:'content',  l:'Preferred content types',t:'multi',
+     c:['Product photos','Time-lapse printing videos','Behind the scenes','Customer stories','Tutorial videos','Humor / Memes','Before & after']},
+    {id:'audience', l:'Primary target audience',t:'area',h:'Who are you trying to reach with marketing?'},
+  ],
+  legal:[
+    {id:'registered',l:'Is 3D Dodads a registered business?',req:1,t:'yn'},
+    {id:'biz_struct',l:'Business structure',t:'single',
+     c:['Sole Proprietorship','LLC','S-Corp','C-Corp','Partnership','Not yet registered']},
+    {id:'has_ein',   l:'Do you have an EIN (federal tax ID)?',t:'yn'},
+    {id:'insurance', l:'Do you have business insurance?',t:'yn'},
+    {id:'ip_notes',  l:'Any IP or licensing notes?',t:'area',
+     h:'e.g. some designs are licensed. Do not include confidential legal docs here.'},
+  ],
+  ops:[
+    {id:'team_sz',   l:'How many people work in the business?',t:'text',h:'Including owners'},
+    {id:'owner_roles',l:'What is each owner responsible for?',t:'area'},
+    {id:'tools',     l:'Current software / tools used',t:'multi',
+     c:['Google Suite','QuickBooks / Wave','Shopify','Etsy','Bambu Studio','Fusion 360','Chitubox','Cura','Instagram / TikTok','None yet']},
+    {id:'pain',      l:'Biggest operational challenges right now',t:'area'},
+    {id:'automate',  l:'What would you most like to automate?',t:'area',
+     h:'e.g. order notifications, invoicing, inventory'},
+    {id:'goals_1yr', l:'Primary business goals for the next 12 months',req:1,t:'area'},
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════════
+let S={
+  who:'',cur:0,
+  logoVotes:[],sloganVotes:[],colorVotes:[],
+  webVotes:[],webFeatures:[],
+  products:[],equipment:[],
+  answers:{},na:{},
+  status:{},
+};
+
+function load(){try{const d=localStorage.getItem('ble3dd');if(d)Object.assign(S,JSON.parse(d));}catch(e){}}
+function save(){try{localStorage.setItem('ble3dd',JSON.stringify(S));}catch(e){}}
+function toast(msg,ms=2400){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),ms);}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════════
+function goTo(id,idx){
+  document.querySelectorAll('.screen').forEach(el=>{el.classList.remove('active');el.style.display='';});
+  if(id==='landing'){const el=document.getElementById('landing');el.style.display='flex';el.classList.add('active');}
+  else if(id==='dashboard'){const el=document.getElementById('dashboard');el.style.display='block';el.classList.add('active');renderDash();}
+  else if(id==='sv'){S.cur=idx??S.cur;const el=document.getElementById('sv');el.style.display='flex';el.classList.add('active');window.scrollTo(0,0);renderSV();}
+}
+
+function startJourney(){save();goTo('dashboard');}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderDash(){
+  const name=S.who||'friend';
+  document.getElementById('stake-pill').textContent=name;
+  document.getElementById('dash-first').textContent=name.split(' ')[0];
+  const done=SECS.filter(s=>S.status[s.id]==='done').length;
+  const pct=Math.round((done/SECS.length)*100);
+  document.getElementById('pb').style.width=pct+'%';
+  document.getElementById('pb-pct').textContent=pct+'%';
+  document.getElementById('pb-secs').textContent=done+' of '+SECS.length;
+  document.getElementById('sg').innerHTML=SECS.map((s,i)=>{
+    const st=S.status[s.id]||'ns';
+    const isFirst=st!=='done'&&SECS.slice(0,i).every(x=>S.status[x.id]==='done'||i===0);
+    const cls=[isFirst&&i===0?'first':'',st==='done'?'done':st==='wip'?'wip':''].filter(Boolean).join(' ');
+    const dot=st==='done'?'done':st==='wip'?'wip':'ns';
+    return `<div class="sc ${cls}" onclick="goTo('sv',${i})">
+      <div class="si">${s.icon}</div>
+      <div class="sc-info"><div class="sc-title">${s.title}</div><div class="sc-desc">${s.desc}</div></div>
+      <div class="sd ${dot}"></div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SECTION VIEW
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderSV(){
+  const sec=SECS[S.cur];
+  document.getElementById('sv-ttl').textContent=sec.title;
+  document.getElementById('svpb-f').style.width=(((S.cur+1)/SECS.length)*100)+'%';
+  document.getElementById('sv-prev').style.opacity=S.cur===0?'.4':'1';
+  document.getElementById('sv-prev').disabled=S.cur===0;
+  const nxt=document.getElementById('sv-next');
+  if(S.cur===SECS.length-1){nxt.textContent='Finish ✓';}else{nxt.innerHTML='Next <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';}
+  const c=document.getElementById('svc');c.innerHTML='';
+  switch(sec.id){
+    case 'branding':  renderLogos(c);break;
+    case 'slogans':   renderSlogans(c);break;
+    case 'website':   renderWebsite(c);break;
+    case 'products':  renderProducts(c);break;
+    case 'equipment': renderEquipment(c);break;
+    default:          renderQs(c,sec.id);break;
+  }
+}
+
+function prevSec(){if(S.cur>0){S.cur--;save();renderSV();}}
+function nextSec(){
+  markProgress();save();
+  if(S.cur<SECS.length-1){S.cur++;renderSV();window.scrollTo(0,0);}
+  else{goTo('dashboard');toast('🎉 All sections reviewed! Great work.');}
+}
+function saveAndToast(){markProgress();save();toast('✓ Progress saved');}
+function markProgress(){
+  const id=SECS[S.cur].id;
+  if(S.status[id]!=='done')S.status[id]='wip';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LOGOS
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderLogos(c){
+  const v=S.logoVotes,mx=2;
+  c.innerHTML=`
+    <div class="admin-note"><strong>📸 Admin:</strong> Upload actual logo artwork here. Placeholder slots shown below.</div>
+    <h2 style="font-size:1.1875rem;font-weight:800;margin-bottom:.375rem">Pick Your Favorite Logos</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1rem;line-height:1.6">Select up to <strong style="color:var(--orange)">${mx} concepts</strong> that feel right for 3D Dodads. You can change anytime.</p>
+    <div class="vote-note">Your picks: <strong>${v.length} / ${mx}</strong></div>
+    <div class="vpips">${Array.from({length:mx},(_,i)=>`<div class="vp ${i<v.length?'on':''}"></div>`).join('')}</div>
+    <div class="lg">${LOGOS.map(l=>`
+      <div class="lc ${v.includes(l.k)?'on':''}" id="lc-${l.k}" onclick="toggleLogo('${l.k}',${mx})">
+        <div class="lc-letter">${l.k}</div>
+        <div class="lc-name">${l.n}</div>
+        <div class="lc-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+      </div>`).join('')}</div>
+    ${v.length>0?`<div class="done-banner"><span style="font-size:1.5rem">🎨</span><div><div style="font-weight:700;margin-bottom:.2rem">Nice picks!</div><div style="color:var(--text2);font-size:.875rem">${v.map(k=>LOGOS.find(l=>l.k===k)?.n).join(' & ')}</div></div></div>`:''}
+    <div class="card"><div class="fl" style="margin-bottom:.5rem">What matters most to you in a logo?</div><textarea class="inp" rows="3" placeholder="e.g. It needs to feel powerful and industrial, not corporate or generic..." onchange="S.answers.logo_note=this.value;save()">${S.answers.logo_note||''}</textarea></div>
+  `;
+}
+
+function toggleLogo(k,mx){
+  const i=S.logoVotes.indexOf(k);
+  if(i>-1)S.logoVotes.splice(i,1);
+  else{if(S.logoVotes.length>=mx){toast(`⚠️ Max ${mx} logos. Deselect one first.`);return;}S.logoVotes.push(k);}
+  if(S.logoVotes.length>0)S.status['branding']='done';
+  save();renderSV();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SLOGANS + COLORS
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderSlogans(c){
+  const sv=S.sloganVotes,cv=S.colorVotes,mx=3;
+  c.innerHTML=`
+    <h2 style="font-size:1.1875rem;font-weight:800;margin-bottom:.375rem">Pick Your Slogans</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:.875rem;line-height:1.6">Choose up to <strong style="color:var(--orange)">${mx}</strong> that capture the spirit of 3D Dodads.</p>
+    <div class="vote-note">Selected: <strong>${sv.length} / ${mx}</strong></div>
+    <div class="sl">${SLOGANS.map((s,i)=>`<div class="si-row ${sv.includes(i)?'on':''}" onclick="toggleSlogan(${i},${mx})">
+      <span class="si-n">${String(i+1).padStart(2,'0')}</span>
+      <span class="si-t">${s}</span>
+      <div class="si-ck">${sv.includes(i)?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>':''}</div>
+    </div>`).join('')}</div>
+    <div class="div"></div>
+    <h2 style="font-size:1.125rem;font-weight:800;margin-bottom:.375rem">Brand Color Preferences</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:.875rem;line-height:1.6">Select all colors that feel right for 3D Dodads.</p>
+    <div class="cg">${COLORS.map((col,i)=>`<div class="csw ${cv.includes(i)?'on':''}" onclick="toggleColor(${i})">
+      <div class="csw-b" style="background:${col.h}"></div>
+      <div class="csw-i"><div class="csw-n">${col.n}</div><div class="csw-h">${col.h}</div><div class="csw-ck">${cv.includes(i)?'✓ Selected':''}</div></div>
+    </div>`).join('')}</div>
+    <div class="card"><div class="fl" style="margin-bottom:.5rem">Color notes or preferences?</div><textarea class="inp" rows="3" placeholder="e.g. Electric Purple must be in the logo. The orange feels too aggressive for the main background..." onchange="S.answers.color_note=this.value;save()">${S.answers.color_note||''}</textarea></div>
+  `;
+}
+
+function toggleSlogan(i,mx){
+  const idx=S.sloganVotes.indexOf(i);
+  if(idx>-1)S.sloganVotes.splice(idx,1);
+  else{if(S.sloganVotes.length>=mx){toast(`⚠️ Max ${mx} slogans.`);return;}S.sloganVotes.push(i);}
+  if(S.sloganVotes.length>0||S.colorVotes.length>0)S.status['slogans']='done';
+  save();renderSV();
+}
+
+function toggleColor(i){
+  const idx=S.colorVotes.indexOf(i);
+  if(idx>-1)S.colorVotes.splice(idx,1);else S.colorVotes.push(i);
+  if(S.sloganVotes.length>0||S.colorVotes.length>0)S.status['slogans']='done';
+  save();renderSV();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// WEBSITE
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderWebsite(c){
+  const a=S.answers,wv=S.webVotes||[],wf=S.webFeatures||[];
+  const concepts=['E-Commerce Shop','Portfolio + Shop','Industrial / B2B','Bold & Lifestyle'];
+  c.innerHTML=`
+    <div class="admin-note"><strong>🖥️ Admin:</strong> Upload website mockup images for each concept. Placeholders shown.</div>
+    <h2 style="font-size:1.1875rem;font-weight:800;margin-bottom:.375rem">Website Direction</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.25rem;line-height:1.6">Review the concept directions and vote for your favorites.</p>
+    ${concepts.map((cn,i)=>`<div class="card" style="cursor:pointer;border-color:${wv.includes(i)?'var(--purple)':'var(--border)'};background:${wv.includes(i)?'var(--purple-dim)':'var(--carbon3)'};" onclick="toggleWebVote(${i},this)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem">
+        <div><div style="font-weight:700;margin-bottom:.25rem">Concept ${String.fromCharCode(65+i)}: ${cn}</div>
+        <div style="color:var(--text2);font-size:.8125rem">Mockup coming from administrator</div></div>
+        <div style="width:48px;height:48px;background:var(--carbon5);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;color:var(--text3);flex-shrink:0">${String.fromCharCode(65+i)}</div>
+      </div>
+    </div>`).join('')}
+    <div class="field">
+      <label class="fl">Websites that inspire you</label>
+      <div class="fh">Share any sites you like — competitors, completely different industries — anything with a look or feel that resonates.</div>
+      <textarea class="inp" rows="4" placeholder="https://example.com — Love how clean the product pages are&#10;https://another.com — Great mobile experience" onchange="S.answers.web_inspo=this.value;save()">${a.web_inspo||''}</textarea>
+    </div>
+    <div class="field">
+      <label class="fl">Must-have website features</label>
+      <div class="chs">${['Online Store','Custom Quote Form','Product Gallery','Customer Accounts','Blog / News','Contact Form','FAQ Page','Appointment Booking'].map(f=>`<button class="ch ${wf.includes(f)?'on':''}" onclick="toggleWebFeature('${f}',this)">${f}</button>`).join('')}</div>
+    </div>
+  `;
+}
+
+function toggleWebVote(i,el){
+  const wv=S.webVotes||[];const idx=wv.indexOf(i);
+  if(idx>-1)wv.splice(idx,1);else wv.push(i);
+  S.webVotes=wv;S.status['website']='wip';save();renderSV();
+}
+
+function toggleWebFeature(f,btn){
+  const wf=S.webFeatures||[];const i=wf.indexOf(f);
+  if(i>-1)wf.splice(i,1);else wf.push(f);
+  S.webFeatures=wf;btn.classList.toggle('on');save();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PRODUCTS
+// ═══════════════════════════════════════════════════════════════════════════════
+const P_CATS=['Dragons & Collectibles','Automotive Accessories','Toys & Gaming','Home & Office','Personalized Gifts','Tools & Functional Prints','Large-Format Projects','Custom Manufacturing'];
+
+function renderProducts(c){
+  c.innerHTML=`
+    <h2 style="font-size:1.1875rem;font-weight:800;margin-bottom:.375rem">Product Catalog</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.25rem;line-height:1.6">Add your products one at a time. Upload photos directly from your phone. Leave fields blank if you're not sure yet.</p>
+    <div class="rec-list" id="pl">${S.products.map((p,i)=>prodCard(p,i)).join('')}</div>
+    <button class="add-btn" onclick="addProd()">+ Add a Product</button>
+    <p style="color:var(--text3);font-size:.8125rem;margin-top:.625rem">Add as many as you have ready. You can always come back to add more.</p>
+  `;
+}
+
+function prodCard(p,i){
+  return `<div class="rec">
+    <div class="rec-hd"><div class="rec-ttl">Product ${i+1}${p.name?' — '+p.name:''}</div><button class="rec-rm" onclick="rmProd(${i})">✕</button></div>
+    <div class="rec-fs two">
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Name <span class="req">*</span></div><input class="inp" value="${esc(p.name||'')}" placeholder="e.g. Fire Dragon 12-inch" onchange="S.products[${i}].name=this.value;save();document.querySelector('#pl .rec:nth-child(${i+1}) .rec-ttl').textContent='Product ${i+1}'+(this.value?' — '+this.value:'')"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Category</div><select class="inp" onchange="S.products[${i}].cat=this.value;save()"><option value="">Select...</option>${P_CATS.map(c=>`<option ${p.cat===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div style="grid-column:1/-1"><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Description</div><textarea class="inp" rows="2" placeholder="What is it? What makes it special?" onchange="S.products[${i}].desc=this.value;save()">${esc(p.desc||'')}</textarea></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Price ($)</div><input class="inp" type="number" value="${p.price||''}" placeholder="0.00" min="0" onchange="S.products[${i}].price=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Print Time (hrs)</div><input class="inp" type="number" value="${p.hrs||''}" placeholder="e.g. 8" min="0" onchange="S.products[${i}].hrs=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Customizable?</div><div class="yn"><button class="yn-b ${p.custom==='yes'?'on':''}" onclick="S.products[${i}].custom='yes';save();renderSV()">Yes</button><button class="yn-b ${p.custom==='no'?'on':''}" onclick="S.products[${i}].custom='no';save();renderSV()">No</button></div></div>
+      <div style="grid-column:1/-1"><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">📸 Product Photos</div>
+        <div class="upz" onclick="document.getElementById('pf${i}').click()">
+          <input type="file" id="pf${i}" accept="image/*" multiple onchange="addProdPhotos(${i},this)">
+          <div class="upz-ic">📷</div>
+          <div class="upz-lb">Tap to add photos</div>
+          <div class="upz-h">Main · Angle · Detail · Size reference · Color variations</div>
+        </div>
+        ${(p.photos||[]).length>0?`<div class="up-files">${p.photos.map(f=>`<div class="up-f">📸<span class="up-fn">${f}</span><span style="color:var(--green)">✓</span></div>`).join('')}</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function addProd(){S.products.push({name:'',cat:'',desc:'',price:'',hrs:'',custom:'',photos:[]});S.status['products']='wip';save();renderSV();}
+function rmProd(i){S.products.splice(i,1);save();renderSV();}
+function addProdPhotos(i,inp){S.products[i].photos=[...(S.products[i].photos||[]),...Array.from(inp.files).map(f=>f.name)];if(S.products[i].name)S.status['products']='done';save();renderSV();}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// EQUIPMENT
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderEquipment(c){
+  c.innerHTML=`
+    <h2 style="font-size:1.1875rem;font-weight:800;margin-bottom:.375rem">Equipment & Printers</h2>
+    <p style="color:var(--text2);font-size:.9rem;margin-bottom:1.25rem;line-height:1.6">Tell us about your 15 printers and other equipment. Add each one separately — the more detail we have, the better we can describe your capabilities to customers.</p>
+    <div class="rec-list" id="el">${S.equipment.map((e,i)=>equipCard(e,i)).join('')}</div>
+    <button class="add-btn" onclick="addEquip()">+ Add Printer / Equipment</button>
+  `;
+}
+
+const E_MATS=['PLA','PETG','ABS','ASA','TPU','Resin','Nylon','Carbon Fiber','Wood Fill','Metal Fill'];
+
+function equipCard(e,i){
+  return `<div class="rec">
+    <div class="rec-hd"><div class="rec-ttl">Printer ${i+1}${e.model?' — '+e.model:''}</div><button class="rec-rm" onclick="rmEquip(${i})">✕</button></div>
+    <div class="rec-fs two">
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Manufacturer</div><input class="inp" value="${esc(e.make||'')}" placeholder="Bambu Lab, Creality, Prusa..." onchange="S.equipment[${i}].make=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Model</div><input class="inp" value="${esc(e.model||'')}" placeholder="X1 Carbon, Ender 5..." onchange="S.equipment[${i}].model=this.value;save();renderSV()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Quantity</div><input class="inp" type="number" value="${e.qty||1}" min="1" onchange="S.equipment[${i}].qty=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Build Volume (mm)</div><input class="inp" value="${esc(e.vol||'')}" placeholder="256 × 256 × 256" onchange="S.equipment[${i}].vol=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Max Part Size (mm)</div><input class="inp" value="${esc(e.maxsz||'')}" placeholder="Same as build or limited by design" onchange="S.equipment[${i}].maxsz=this.value;save()"></div>
+      <div><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Multi-material?</div><div class="yn"><button class="yn-b ${e.mm==='yes'?'on':''}" onclick="S.equipment[${i}].mm='yes';save();renderSV()">Yes</button><button class="yn-b ${e.mm==='no'?'on':''}" onclick="S.equipment[${i}].mm='no';save();renderSV()">No</button></div></div>
+      <div style="grid-column:1/-1"><div class="fl" style="font-size:.8125rem;margin-bottom:.35rem">Materials</div><div class="chs">${E_MATS.map(m=>`<button class="ch ${(e.mats||[]).includes(m)?'on':''}" onclick="toggleEquipMat(${i},'${m}',this)">${m}</button>`).join('')}</div></div>
+    </div>
+  </div>`;
+}
+
+function addEquip(){S.equipment.push({make:'',model:'',qty:1,vol:'',maxsz:'',mm:'',mats:[]});S.status['equipment']='wip';save();renderSV();}
+function rmEquip(i){S.equipment.splice(i,1);save();renderSV();}
+function toggleEquipMat(i,m,btn){const ms=S.equipment[i].mats||[];const idx=ms.indexOf(m);if(idx>-1)ms.splice(idx,1);else ms.push(m);S.equipment[i].mats=ms;btn.classList.toggle('on');save();}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// GENERIC QUESTIONS
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderQs(c,sid){
+  const qs=QS[sid]||[];
+  if(!qs.length){c.innerHTML=`<div class="card"><p style="color:var(--text2)">Questions for this section are configured by the administrator.</p></div>`;return;}
+  c.innerHTML=qs.map(q=>renderQ(q)).join('')+`
+    <div class="card" style="background:var(--carbon4);display:flex;align-items:center;gap:.5rem">
+      <span style="font-size:1.125rem">💡</span>
+      <span style="color:var(--text2);font-size:.8125rem">Skip questions you're unsure about — check "I don't know this yet" to flag for follow-up.</span>
+    </div>`;
+  updateQStatus(sid,qs);
+}
+
+function renderQ(q){
+  const v=S.answers[q.id];
+  const na=S.na[q.id];
+  const sv=v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length);
+  return `<div class="field">
+    <label class="fl">${q.l}${q.req?'<span class="req"> *</span>':''}${sv&&!na?'<span class="svd">✓ Saved</span>':''}</label>
+    ${q.h?`<div class="fh">${q.h}</div>`:''}
+    ${na?`<div class="na-block">📌 Flagged as "Don't know yet"</div>`:renderQInput(q)}
+    <label class="na-row"><input type="checkbox" ${na?'checked':''} onchange="toggleNA('${q.id}',this.checked)"><span>I don't know this yet</span></label>
+  </div>`;
+}
+
+function renderQInput(q){
+  const v=S.answers[q.id];
+  const sv=v!==undefined&&v!==null?String(v):'';
+  const av=Array.isArray(v)?v:[];
+  switch(q.t){
+    case 'text':return`<input class="inp" value="${esc(sv)}" placeholder="${q.p||''}" onchange="setA('${q.id}',this.value)">`;
+    case 'area':return`<textarea class="inp" rows="4" placeholder="${q.p||''}" onchange="setA('${q.id}',this.value)">${esc(sv)}</textarea>`;
+    case 'yn':return`<div class="yn"><button class="yn-b ${sv==='yes'?'on':''}" onclick="setA('${q.id}','yes');renderSV()">Yes</button><button class="yn-b ${sv==='no'?'on':''}" onclick="setA('${q.id}','no');renderSV()">No</button></div>`;
+    case 'single':return`<div class="chs">${(q.c||[]).map(ch=>`<button class="ch ${sv===ch?'on':''}" onclick="setA('${q.id}','${ch.replace(/'/g,"\\'")}');renderSV()">${ch}</button>`).join('')}</div>`;
+    case 'multi':return`<div class="chs">${(q.c||[]).map(ch=>`<button class="ch ${av.includes(ch)?'on':''}" onclick="toggleA('${q.id}','${ch.replace(/'/g,"\\'")}',this)">${ch}</button>`).join('')}</div>`;
+    default:return`<input class="inp" value="${esc(sv)}" onchange="setA('${q.id}',this.value)">`;
+  }
+}
+
+function setA(id,v){S.answers[id]=v;save();}
+function toggleA(id,v,btn){const a=Array.isArray(S.answers[id])?S.answers[id]:[];const i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);S.answers[id]=a;btn.classList.toggle('on');save();}
+function toggleNA(id,on){S.na[id]=on;if(on)delete S.answers[id];save();renderSV();}
+
+function updateQStatus(sid,qs){
+  const answered=qs.filter(q=>{if(S.na[q.id])return true;const v=S.answers[q.id];return v!==undefined&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length);}).length;
+  if(answered===qs.length)S.status[sid]='done';
+  else if(answered>0)S.status[sid]='wip';
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════════
+load();
+
+// Name from URL hash: share link as #Mom or #Brother
+const h=decodeURIComponent(location.hash.slice(1));
+if(h&&h.length>1&&h.length<40&&/^[A-Za-z\s]+$/.test(h)){S.who=h;save();}
+
+// Resume or start fresh
+const hasData=Object.keys(S.answers).length>0||S.logoVotes.length>0||S.sloganVotes.length>0||S.products.length>0||S.equipment.length>0;
+if(hasData)goTo('dashboard');else goTo('landing');
+</script>
+</body>
+</html>
